@@ -7,6 +7,8 @@ const ANSWER = 5000 // ms to open and to be let in
 const OUTDATED = 30000 // ms before it looks whether the console was updated
 const CLOSED = 'The console does not let other devices in. Switch it on under Other devices'
 
+const LOST = 'The connection went before the console answered. Ask it for a new code'
+
 export type Access = { host: string; port: number; code: string; token: string }
 export type Problem = 'lost' | 'code' | 'old' | 'closed'
 export type Events = {
@@ -42,6 +44,7 @@ export class Connection {
 	#events: Events
 	#socket: WebSocket | undefined
 	#in = false
+	#sent = false // the code is on its way and there is no answer yet
 	#ended = false
 	#tries = 0
 	#count = 0
@@ -88,6 +91,14 @@ export class Connection {
 	#later(what: Problem, text: string, wait = AGAIN[Math.min(this.#tries++, AGAIN.length - 1)]): void {
 		this.#drop()
 		if (this.#ended) return
+		// The console may have used the code up before the connection went, so it is not sent again
+		if (this.#sent) {
+			this.#sent = false
+			this.#access.code = ''
+			this.#events.problem('code', LOST)
+			if (this.#access.token) this.#open()
+			return
+		}
 		this.#events.problem(what, text)
 		clearTimeout(this.#timer)
 		this.#timer = setTimeout(() => this.#open(), wait)
@@ -107,6 +118,7 @@ export class Connection {
 		this.#heard = Date.now()
 		socket.on('open', () => {
 			this.#heard = Date.now()
+			this.#sent = !!code
 			socket.send(
 				JSON.stringify(
 					code ? { type: 'pair', code, name: 'Companion', feed: 'desk' } : { type: 'hello', token, feed: 'desk' },
@@ -126,13 +138,18 @@ export class Connection {
 		socket.on('unexpected-response', () => this.#later('closed', CLOSED))
 		socket.on('error', (error: Error) => this.#later('lost', plain(error, this.#access)))
 		// It opens the door and shuts it at once when other devices are not allowed
-		socket.on('close', () => (this.#in ? this.#later('lost', 'The console is gone') : this.#later('closed', CLOSED)))
+		socket.on('close', (why: number) => {
+			if (this.#in) return this.#later('lost', 'The console is gone')
+			if (why !== 1006) this.#sent = false // shut in the ordinary way: it did not look at the code
+			this.#later('closed', CLOSED)
+		})
 	}
 
 	#got(message: any): void {
 		switch (message.type) {
 			case 'welcome':
 				this.#in = true
+				this.#sent = false
 				this.#tries = 0
 				if (message.token) this.#access.token = message.token
 				this.#access.code = '' // it works once
@@ -150,6 +167,7 @@ export class Connection {
 				this.#events.refused(String(message.text))
 				return
 			case 'snapshot': // it doesn't know what we asked for
+				this.#sent = false
 				return this.#later(
 					'old',
 					'This version of StageWire Console is too old for Companion. Get the latest',
@@ -158,6 +176,7 @@ export class Connection {
 			case 'refused': {
 				// A wrong code is not tried again: after a few times the console would throw the right one away
 				const { code, token } = this.#access
+				this.#sent = false
 				if (code) this.#access.code = ''
 				else this.#access.token = ''
 				this.#drop()
