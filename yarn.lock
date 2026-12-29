@@ -5,13 +5,13 @@ __metadata:
   version: 10
   cacheKey: 10c0
 
-"@companion-module/base@npm:~2.0.4":
-  version: 2.0.4
-  resolution: "@companion-module/base@npm:2.0.4"
+"@companion-module/base@npm:~2.3.0":
+  version: 2.3.0
+  resolution: "@companion-module/base@npm:2.3.0"
   dependencies:
-    colord: "npm:^2.9.3"
-    tslib: "npm:^2.8.1"
-  checksum: 10c0/f7499efe73b9e409dec553d86a95c9832caafbbc4a2b40f053736f8a34b126ef94aeb8fee38456550d8696a9251fdc56aaddcea3f07ee5125db8befc7fba1def
+    colord: "npm:^2.14.1"
+    zod: "npm:^4.6.7"
+  checksum: 10c0/bb95cb7ce6d79d0627e9667dc62f27bf7923de3004e10ac37eb91d0f143c45c3c74947bf59c05a58ded346191cb276b74305299031c17b8183d197bac11f994f
   languageName: node
   linkType: hard
 
@@ -331,7 +331,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"colord@npm:^2.9.3":
+"colord@npm:^2.14.1":
   version: 2.14.1
   resolution: "colord@npm:2.14.1"
   checksum: 10c0/3c6f000932dbe06dbe0c08d331802db8f69a04a4d9dd488a643f3880d0344e3a675a9c6b294fe1b8a6752c3dc85998d7084fea9b13c64be385764552710c5ce3
@@ -725,7 +725,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "stagewire-console@workspace:."
   dependencies:
-    "@companion-module/base": "npm:~2.0.4"
+    "@companion-module/base": "npm:~2.3.0"
     "@companion-module/tools": "npm:^3.2.2"
     "@types/node": "npm:^22.20.0"
     "@types/ws": "npm:^8.5.13"
@@ -756,13 +756,6 @@ __metadata:
   version: 8.2.3
   resolution: "tar@npm:8.2.3"
   checksum: 10c0/a77d440c82e2bca987b5213d13d93cf631f8b907fc96acdc304d8ff0edb195ab37f042c891bd45f7fe9ce82c692c8ee04f2c7bdb9f370d47e70fbe827a3cc2aa
-  languageName: node
-  linkType: hard
-
-"tslib@npm:^2.8.1":
-  version: 2.9.1
-  resolution: "tslib@npm:2.9.1"
-  checksum: 10c0/8ff46e7a4d19fa62c23483c89cf5ccc3906e742ef6e6d60bd3826b686143b300b4f6f04161cc1cf31a6b11fe70e1058ae4d4e4a108b5c68326d469684736a83c
   languageName: node
   linkType: hard
 
@@ -826,6 +819,13 @@ __metadata:
   version: 1.2.2
   resolution: "yocto-queue@npm:1.2.2"
   checksum: 10c0/36d4793e9cf7060f9da543baf67c55e354f4862c8d3d34de1a1b1d7c382d44171315cc54abf84d8900b8113d742b830108a1434f4898fb244f9b7e8426d4b8f5
+  languageName: node
+  linkType: hard
+
+"zod@npm:^4.6.7":
+  version: 4.6.7
+  resolution: "zod@npm:4.6.7"
+  checksum: 10c0/4ce2eb14034317b7254e347ca37b5ad591cf8333147030cf05b9b5d31692d45073f7f2747aa50cf8c6b29012194d2b22978cecc89969cf34a0d18e89d0ee7d7b
   languageName: node
   linkType: hard
 

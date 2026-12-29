@@ -21,7 +21,7 @@
 		"format": "prettier -w ."
 	},
 	"dependencies": {
-		"@companion-module/base": "~2.0.4",
+		"@companion-module/base": "~2.3.0",
 		"ws": "^8.18.0"
 	},
 	"devDependencies": {
