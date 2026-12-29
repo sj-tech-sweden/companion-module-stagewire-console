@@ -70,6 +70,7 @@ export const PAD_KEYS = [
 // A command and what goes with it
 const TOOLS: Record<string, { name: string; command: string; args?: Record<string, unknown> }> = {
 	undo: { name: 'Undo', command: 'undo' },
+	redo: { name: 'Redo', command: 'redo' },
 	highlight: { name: 'Highlight', command: 'highlight' },
 	lowlight: { name: 'Dim the others', command: 'lowlight' },
 	next: { name: 'Next fixture', command: 'step', args: { by: 1 } },
