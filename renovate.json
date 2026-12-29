@@ -1,6 +1,11 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ]
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["config:recommended"],
+	"packageRules": [
+		{
+			"description": "2.0 is what Companion 4.3 has. A newer one would shut out the people who use that",
+			"matchPackageNames": ["@companion-module/base"],
+			"allowedVersions": "~2.0.0"
+		}
+	]
 }
