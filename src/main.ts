@@ -36,6 +36,7 @@ export default class ConsoleInstance extends InstanceBase<ConsoleTypes> {
 	#keys = '' // what the ready-made keys were made from
 	#said = '' // the last answer of the console to one of our keys, for a moment
 	#quiet: NodeJS.Timeout | undefined
+	visit = 0 // goes up each time it is let in. What a key held before that, the console let go of
 
 	async init(config: Config, _first: boolean, secrets: Secrets): Promise<void> {
 		this.#define()
@@ -64,6 +65,7 @@ export default class ConsoleInstance extends InstanceBase<ConsoleTypes> {
 			},
 			{
 				welcome: (level, token) => {
+					this.visit++
 					// The code is used up. From now on there is a key
 					if (token) this.#token = token
 					if (token || this.#config.code) this.#save()

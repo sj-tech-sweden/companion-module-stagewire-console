@@ -77,6 +77,7 @@ test('without a code or a key it asks for one, and an old console is told apart'
 	})
 	await until(() => c.status()[0] === 'unknown_error')
 	assert.match(c.status()[1], /too old/)
+	assert.equal(console.got.length, 1) // and it does not keep asking
 })
 
 test('keys show the show and follow it', async (t) => {
@@ -122,6 +123,56 @@ test('a key that comes up lets go of what it went down on, also on another page'
 	assert.deepEqual(await sent(), [{ type: 'tap', kind: 'executors', id: 9, down: true, button: 2 }])
 })
 
+test('what a key held is forgotten when the connection was gone, because the console let go of it', async (t) => {
+	const { act, console, sent, module, see } = await setup(t)
+	act('executor_key', { where: 'number', number: 1, button: 3, way: 'down' })
+	await sent()
+	console.say({ type: 'desk', groups: { 3: { name: 'Spots', count: 4, on: true } } })
+	await until(() => see('group_on', { number: 3 }))
+	console.sockets.at(-1).terminate()
+	await until(() => !module.connected)
+	assert.equal(see('group_on', { number: 3 }), false) // nobody knows now
+	await until(() => module.connected)
+	console.got.length = 0
+	act('executor_key', { where: 'number', number: 1, button: 3, way: 'up' })
+	act('tool', { what: 'undo' })
+	assert.deepEqual(await sent(), [{ type: 'command', command: 'undo', args: {} }])
+})
+
+test('it says what to look at when the console is closed or does not let devices in', async (t) => {
+	const console = await fakeConsole()
+	console.server.on('connection', (socket) => socket.close())
+	const c = await companion(at(console, '123456'))
+	t.after(() => c.module.destroy())
+	await until(() => /Other devices/.test(c.status()[1]))
+	assert.equal(c.got.saved.length, 0) // the code was not tried, so it is still good
+	await console.close()
+	await until(() => /Nothing answers/.test(c.status()[1]))
+})
+
+test('a dial shows where its fader is', async (t) => {
+	const { got, see } = await setup(t)
+	const [{ feedbackId, options }] = got.keys.dial_1.feedbacks
+	assert.equal(see(feedbackId, options).text, 'Front\n80 %')
+})
+
+test('timecode says why it does not run', async (t) => {
+	const { act, console, sent, got } = await setup(t)
+	act('timecode', { what: 'playPause' })
+	assert.match(got.variables.message, /own clock/)
+	act('timecode', { what: 'record' })
+	assert.match(got.variables.message, /comes from/)
+	console.say({ type: 'desk', timecode: { source: 'own' } })
+	await until(() => got.variables.timecode === 'Its own clock')
+	act('timecode', { what: 'playPause' })
+	act('timecode', { what: 'record' })
+	await new Promise((done) => setTimeout(done, 50))
+	assert.deepEqual(await sent(), [
+		{ type: 'timecode', do: 'play' },
+		{ type: 'timecode', do: 'record', on: true },
+	])
+})
+
 test('actions become commands of the console', async (t) => {
 	const { act, sent } = await setup(t)
 	const one = { where: 'number', number: 1 }
@@ -137,7 +188,7 @@ test('actions become commands of the console', async (t) => {
 		['tool', { what: 'whole' }, { type: 'command', command: 'step', args: { by: 0 } }],
 		['blackout', { what: 'toggle' }, { type: 'command', command: 'blackout', args: { on: true } }],
 		['lock', { what: 'off' }, { type: 'command', command: 'lock', args: { on: false } }],
-		['timecode', { what: 'playPause' }, { type: 'timecode', do: 'play' }],
+		['timecode', { what: 'arm' }, { type: 'timecode', do: 'arm', on: false }],
 	]
 	for (const [action, options, message] of cases) {
 		act(action, options)

@@ -21,7 +21,7 @@ Drag them in from the Presets tab. They take names, cues and colours from the sh
 
 - **Keypad for programming:** four rows of eight, in the order of a Stream Deck XL.
 - **Executors:** by their place on the page that is shown, or by number. Flash and hold work for as long as the key is down.
-- **Dials:** the faders of a page, and the master, for a Stream Deck +.
+- **Dials:** the faders of a page, and the master, for a Stream Deck +. The key above a dial shows where the fader is.
 - **Groups, looks, presets, effects and fade times.** Presets go by the number that the screen shows on them.
 
 ## The keypad

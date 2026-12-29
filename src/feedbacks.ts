@@ -6,6 +6,7 @@ import { BLACK, contrast, DIM, EMPTY, GREEN, GREY, ORANGE, PURPLE, RED, WHITE, Y
 
 export type FeedbackSchemas = {
 	executor_look: { type: 'advanced'; options: WhereOptions & { button: number } }
+	executor_level: { type: 'advanced'; options: WhereOptions }
 	group_look: { type: 'advanced'; options: { number: number } }
 	preset_look: { type: 'advanced'; options: { type: string; number: number } }
 	display: { type: 'advanced'; options: { what: string } }
@@ -64,6 +65,19 @@ export function feedbacks(self: ConsoleInstance): CompanionFeedbackDefinitions<F
 				const lines = [x.name || `${id}`, cue ? `${cue.no} ${cue.name}` : x.kind === 'cues' ? '' : (x.text ?? '')]
 				if (options.button > 1) lines[1] = x.buttons[options.button - 1] ?? ''
 				return { text: lines.filter(Boolean).join('\n'), color: x.on ? BLACK : WHITE, bgcolor: x.on ? GREEN : EMPTY }
+			},
+		},
+		executor_level: {
+			type: 'advanced',
+			name: 'Executor: its name and where the fader is',
+			description: 'For the dials of a Stream Deck +',
+			options: [...whereFields(false)],
+			callback: ({ options }) => {
+				const x = executor(options)
+				if (!self.connected || !x) return nothing
+				if (!x.used)
+					return { text: `${desk.executorId(options.where as Where, options.number)}`, color: DIM, bgcolor: BLACK }
+				return { text: `${x.name}\n${x.text ?? ''}`, color: x.on ? BLACK : WHITE, bgcolor: x.on ? GREEN : EMPTY }
 			},
 		},
 		group_look: {
@@ -131,14 +145,14 @@ export function feedbacks(self: ConsoleInstance): CompanionFeedbackDefinitions<F
 			name: 'Executor: is on',
 			options: [...whereFields()],
 			defaultStyle: { color: BLACK, bgcolor: GREEN },
-			callback: ({ options }) => !!executor(options)?.on,
+			callback: ({ options }) => self.connected && !!executor(options)?.on,
 		},
 		group_on: {
 			type: 'boolean',
 			name: 'Group: is selected',
 			options: [numberField('number', 'Group', 1, 9999)],
 			defaultStyle: { color: BLACK, bgcolor: YELLOW },
-			callback: ({ options }) => !!desk.groups.get(options.number)?.on,
+			callback: ({ options }) => self.connected && !!desk.groups.get(options.number)?.on,
 		},
 		preset_on: {
 			type: 'boolean',
@@ -147,7 +161,7 @@ export function feedbacks(self: ConsoleInstance): CompanionFeedbackDefinitions<F
 			defaultStyle: { color: BLACK, bgcolor: GREEN },
 			callback: ({ options }) => {
 				const p = preset(options)
-				return !!p && (p.on || p.used)
+				return self.connected && !!p && (p.on || p.used)
 			},
 		},
 		armed: {
@@ -163,7 +177,8 @@ export function feedbacks(self: ConsoleInstance): CompanionFeedbackDefinitions<F
 				},
 			],
 			defaultStyle: { color: BLACK, bgcolor: ORANGE },
-			callback: ({ options }) => (options.what === 'any' ? !!desk.pad.armed : desk.pad.armed === options.what),
+			callback: ({ options }) =>
+				self.connected && (options.what === 'any' ? !!desk.pad.armed : desk.pad.armed === options.what),
 		},
 		state: {
 			type: 'boolean',

@@ -106,6 +106,7 @@ export async function fakeConsole(answer = () => {}, port = 0) {
 		})
 	})
 	return {
+		server,
 		got,
 		say,
 		sockets,

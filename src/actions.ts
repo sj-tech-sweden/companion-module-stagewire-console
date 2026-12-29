@@ -104,16 +104,16 @@ export function actions(self: ConsoleInstance): CompanionActionDefinitions<Actio
 	const { desk } = self
 	const find = ({ where, number }: WhereOptions) => desk.executorId(where as Where, number)
 	// Which one a key went down on. The page, or a preset's place, can be another one when it comes up.
-	const down = new Map<string, number>()
+	const down = new Map<string, { id: number; visit: number }>()
 	function press(key: string, kind: string, id: number | undefined, isDown: boolean, more = {}): void {
 		if (isDown) {
 			if (id === undefined) return self.complain('There is no such preset')
-			if (self.send({ type: 'tap', kind, id, down: true, ...more })) down.set(key, id)
+			if (self.send({ type: 'tap', kind, id, down: true, ...more })) down.set(key, { id, visit: self.visit })
 			return
 		}
 		const was = down.get(key)
 		down.delete(key)
-		if (was !== undefined) self.send({ type: 'tap', kind, id: was, down: false, ...more })
+		if (was?.visit === self.visit) self.send({ type: 'tap', kind, id: was.id, down: false, ...more })
 	}
 	// Turning goes faster than the answers come, so it goes on from what was sent last
 	const turned = new Map<string, { value: number; at: number }>()
@@ -303,7 +303,12 @@ export function actions(self: ConsoleInstance): CompanionActionDefinitions<Actio
 			name: 'Timecode',
 			options: [{ id: 'what', type: 'dropdown', label: 'What', default: 'playPause', choices: choices(TIMECODE) }],
 			callback: ({ options }) => {
-				const { running, armed, recording } = desk.timecode
+				const { source, running, armed, recording } = desk.timecode
+				if (options.what === 'record' && !recording && source === 'off')
+					return self.complain('Choose where the timecode comes from first')
+				if (options.what === 'record' && !recording && desk.state.locked) return self.complain('The show is locked')
+				if (['play', 'pause', 'playPause'].includes(options.what) && source !== 'own')
+					return self.complain('The timecode does not come from its own clock')
 				if (options.what === 'arm') self.send({ type: 'timecode', do: 'arm', on: !armed })
 				else if (options.what === 'record') self.send({ type: 'timecode', do: 'record', on: !recording })
 				else

@@ -4,6 +4,8 @@ import type { News } from './desk.js'
 const SILENT = 4000 // ms without a word. The console says something every second
 const AGAIN = [500, 1000, 2000, 5000] // ms before the next try
 const ANSWER = 5000 // ms to open and to be let in
+const OUTDATED = 30000 // ms before it looks whether the console was updated
+const CLOSED = 'The console does not let other devices in. Switch it on under Other devices'
 
 export type Access = { host: string; port: number; code: string; token: string }
 export type Problem = 'lost' | 'code' | 'old' | 'closed'
@@ -22,6 +24,16 @@ const WHY: Record<string, string> = {
 	late: 'The code is too old. Ask the console for a new one',
 	token: 'The console does not know this connection. Ask it for a new code',
 	removed: 'This connection was removed in the console. Ask it for a new code',
+}
+
+// What went wrong with the network, in words that say what to look at
+function plain({ code, message }: NodeJS.ErrnoException, { host, port }: Access): string {
+	if (code === 'ECONNREFUSED')
+		return `Nothing answers at ${host}, port ${port}. Is the console open, and Other devices on?`
+	if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return `There is no computer called ${host}`
+	if (code === 'ETIMEDOUT' || code === 'EHOSTUNREACH' || code === 'ENETUNREACH' || /timed out/.test(message))
+		return `${host} can't be reached. Is it on the same network?`
+	return message
 }
 
 /** The way to the console. It comes back by itself, and never sends anything late: a press that can't be sent is gone. */
@@ -73,12 +85,12 @@ export class Connection {
 		else socket.terminate()
 	}
 
-	#later(what: Problem, text: string): void {
+	#later(what: Problem, text: string, wait = AGAIN[Math.min(this.#tries++, AGAIN.length - 1)]): void {
 		this.#drop()
 		if (this.#ended) return
 		this.#events.problem(what, text)
 		clearTimeout(this.#timer)
-		this.#timer = setTimeout(() => this.#open(), AGAIN[Math.min(this.#tries++, AGAIN.length - 1)])
+		this.#timer = setTimeout(() => this.#open(), wait)
 	}
 
 	#open(): void {
@@ -111,11 +123,10 @@ export class Connection {
 			}
 			this.#got(message)
 		})
-		socket.on('unexpected-response', () =>
-			this.#later('closed', 'The console does not let programs in here. Look under Other devices'),
-		)
-		socket.on('error', (error: Error) => this.#later('lost', error.message))
-		socket.on('close', () => this.#later('lost', 'The console is gone'))
+		socket.on('unexpected-response', () => this.#later('closed', CLOSED))
+		socket.on('error', (error: Error) => this.#later('lost', plain(error, this.#access)))
+		// It opens the door and shuts it at once when other devices are not allowed
+		socket.on('close', () => (this.#in ? this.#later('lost', 'The console is gone') : this.#later('closed', CLOSED)))
 	}
 
 	#got(message: any): void {
@@ -139,9 +150,11 @@ export class Connection {
 				this.#events.refused(String(message.text))
 				return
 			case 'snapshot': // it doesn't know what we asked for
-				this.end()
-				this.#events.problem('old', 'This version of StageWire Console is too old for Companion. Get the latest')
-				return
+				return this.#later(
+					'old',
+					'This version of StageWire Console is too old for Companion. Get the latest',
+					OUTDATED,
+				)
 			case 'refused': {
 				// A wrong code is not tried again: after a few times the console would throw the right one away
 				const { code, token } = this.#access

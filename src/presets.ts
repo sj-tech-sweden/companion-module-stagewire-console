@@ -120,7 +120,7 @@ export function presets(desk: Desk): {
 					up: [{ actionId: 'executor_key', options: { ...which, button: 1, way: 'up' } }],
 					left: [{ actionId: 'executor_fader_step', options: { ...which, by: -2 } }],
 					right: [{ actionId: 'executor_fader_step', options: { ...which, by: 2 } }],
-					feedbacks: [{ feedbackId: 'executor_look', options: { ...which, button: 1 } }],
+					feedbacks: [{ feedbackId: 'executor_level', options: which }],
 				},
 			),
 		)
