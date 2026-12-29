@@ -278,3 +278,15 @@ test('every ready-made key uses actions, feedbacks and settings that are there',
 		}
 	}
 })
+
+test('redo is a key like undo, and both say what they are about', async (t) => {
+	const { act, console, sent, see, got } = await setup(t)
+	assert.equal(see('state', { what: 'redo' }), false) // an older console says nothing about it
+	assert.equal(got.variables.redo, '')
+	console.say({ type: 'desk', state: { undo: true, redo: true, undoText: 'stored cue 2', redoText: 'stored cue 3' } })
+	await until(() => got.variables.redo === 'stored cue 3')
+	assert.equal(got.variables.undo, 'stored cue 2')
+	assert.equal(see('state', { what: 'redo' }), true)
+	act('tool', { what: 'redo' })
+	assert.deepEqual(await sent(), [{ type: 'command', command: 'redo', args: {} }])
+})

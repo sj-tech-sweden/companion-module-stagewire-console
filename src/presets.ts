@@ -248,6 +248,7 @@ export function presets(desk: Desk): {
 					}),
 				),
 				add('tap', key('Tap tempo', '', [{ actionId: 'tap', options: {} }], { feedbacks: display('bpm') })),
+				add('redo', key('Redo, after Undo', 'Redo', tool('redo'))),
 				add('all_off', key('All executors off', 'All off', tool('allOff'))),
 				add('effects_off', key('Effects off', 'Effects\noff', tool('effectOff'))),
 				add('lock', key('Lock the show. Hold it to unlock', 'Lock', [], { feedbacks: lit('locked', ORANGE) })),
