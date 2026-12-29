@@ -9,7 +9,7 @@
 		},
 		{
 			"description": "Companion runs the module on Node 22, the only one its manifest accepts",
-			"matchPackageNames": ["node", "@types/node"],
+			"matchPackageNames": ["node", "actions/node-versions", "@types/node"],
 			"allowedVersions": "<23"
 		}
 	]
