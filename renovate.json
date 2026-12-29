@@ -6,6 +6,11 @@
 			"description": "2.0 is what Companion 4.3 has. A newer one would shut out the people who use that",
 			"matchPackageNames": ["@companion-module/base"],
 			"allowedVersions": "~2.0.0"
+		},
+		{
+			"description": "Companion runs the module on Node 22, the only one its manifest accepts",
+			"matchPackageNames": ["node", "@types/node"],
+			"allowedVersions": "<23"
 		}
 	]
 }
