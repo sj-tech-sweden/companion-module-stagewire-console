@@ -62,6 +62,20 @@ test('a wrong code is tried once, so it does not use up the tries of the console
 	assert.equal(console.got.length, 1)
 })
 
+test('a code that got no answer is not sent again', async (t) => {
+	const console = await fakeConsole(() => console.sockets.at(-1).terminate())
+	const c = await companion(at(console, '123456'))
+	t.after(async () => {
+		await c.module.destroy()
+		await console.close()
+	})
+	await until(() => c.status()[0] === 'authentication_failure')
+	assert.match(c.status()[1], /Ask it for a new code/)
+	assert.equal(c.got.saved[0].config.code, '')
+	await new Promise((done) => setTimeout(done, 1200))
+	assert.equal(console.got.length, 1)
+})
+
 test('without a code or a key it asks for one, and an old console is told apart', async (t) => {
 	const none = await companion({ host: '127.0.0.1', port: 1, code: '' })
 	assert.equal(none.status()[0], 'authentication_failure')
