@@ -173,6 +173,33 @@ test('timecode says why it does not run', async (t) => {
 	])
 })
 
+test('park holds the selected fixtures and is lit while something is parked', async (t) => {
+	const { act, console, sent, see, got } = await setup(t)
+	act('park', { what: 'park', type: 'all' })
+	assert.match(got.variables.message, /can not park/) // an older console says nothing about it
+	assert.equal(console.got.length, 0)
+	console.say({ type: 'desk', state: { parked: 0, page: 2 } })
+	await until(() => got.variables.page === 2)
+	act('park', { what: 'park', type: 'all' })
+	assert.deepEqual(await sent(), [{ type: 'command', command: 'park', args: {} }])
+	act('park', { what: 'unpark', type: 'colour' })
+	act('park', { what: 'all', type: 'all' })
+	act('tool', { what: 'undo' })
+	await until(() => console.got.length === 3)
+	assert.deepEqual(
+		(await sent()).map((m) => [m.command, m.args]),
+		[
+			['unpark', { type: 'colour' }],
+			['unpark', { all: true }],
+			['undo', {}],
+		],
+	)
+	assert.equal(see('state', { what: 'parked' }), false)
+	console.say({ type: 'desk', state: { parked: 4 } })
+	await until(() => got.variables.parked === 4)
+	assert.equal(see('state', { what: 'parked' }), true)
+})
+
 test('actions become commands of the console', async (t) => {
 	const { act, sent } = await setup(t)
 	const one = { where: 'number', number: 1 }

@@ -46,6 +46,7 @@ export type DeskState = {
 	selection: string
 	values: boolean
 	undo: boolean
+	parked?: number // how many fixtures. A console from before 29 December 2026 does not say it
 }
 export type Pad = { screen: boolean; armed: string; line: string; text: string; bad: boolean; asks: string }
 export type Timecode = {

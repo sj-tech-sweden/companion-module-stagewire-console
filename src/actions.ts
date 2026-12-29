@@ -15,6 +15,7 @@ export type ActionSchemas = {
 	preset_key: { options: { type: string; number: number; way: Down } }
 	pad: { options: { key: string } }
 	tool: { options: { what: string } }
+	park: { options: { what: 'park' | 'unpark' | 'all'; type: string } }
 	value_step: { options: { attr: string; by: number } }
 	master: { options: { value: number } }
 	master_step: { options: { by: number } }
@@ -77,6 +78,14 @@ const TOOLS: Record<string, { name: string; command: string; args?: Record<strin
 	clearAll: { name: 'Clear everything at once', command: 'clearAll' },
 	effectOff: { name: 'Effects off', command: 'effectOff' },
 	allOff: { name: 'All executors off', command: 'allOff' },
+}
+const PARKS = {
+	all: 'Everything',
+	dimmer: 'Dimmer',
+	colour: 'Colour',
+	position: 'Position',
+	gobo: 'Gobo',
+	beam: 'Beam',
 }
 const ATTRS = {
 	dim: 'Dimmer',
@@ -241,6 +250,32 @@ export function actions(self: ConsoleInstance): CompanionActionDefinitions<Actio
 			callback: ({ options }) => {
 				const tool = TOOLS[options.what]
 				if (tool) self.command(tool.command, tool.args)
+			},
+		},
+		park: {
+			name: 'Park: hold fixtures as they are',
+			description: 'Parked fixtures stay as they are, whatever plays, until they are let go of',
+			options: [
+				{
+					id: 'what',
+					type: 'dropdown',
+					label: 'What',
+					default: 'park',
+					choices: choices({
+						park: 'Park the selected fixtures',
+						unpark: 'Unpark the selected fixtures',
+						all: 'Unpark all fixtures',
+					}),
+				},
+				{ id: 'type', type: 'dropdown', label: 'Which values', default: 'all', choices: choices(PARKS) },
+			],
+			callback: ({ options }) => {
+				if (self.connected && desk.state.parked === undefined)
+					return self.complain('This version of the console can not park. Get the latest')
+				self.command(options.what === 'park' ? 'park' : 'unpark', {
+					...(options.type === 'all' ? {} : { type: options.type }),
+					...(options.what === 'all' ? { all: true } : {}),
+				})
 			},
 		},
 		value_step: {

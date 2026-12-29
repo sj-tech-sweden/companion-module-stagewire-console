@@ -20,6 +20,8 @@ What is sent over a network is not encrypted, so use the network of the lights a
 Drag them in from the Presets tab. They take names, cues and colours from the show, and follow it when it changes.
 
 - **Keypad for programming:** four rows of eight, in the order of a Stream Deck XL.
+- **Park:** holds the selected fixtures as they are, whatever plays. The key is lit while something is parked. It needs a
+  console from 29 December 2026 or later.
 - **Executors:** by their place on the page that is shown, or by number. Flash and hold work for as long as the key is down.
 - **Dials:** the faders of a page, and the master, for a Stream Deck +. The key above a dial shows where the fader is.
 - **Groups, looks, presets, effects and fade times.** Presets go by the number that the screen shows on them.

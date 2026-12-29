@@ -32,6 +32,7 @@ const lit = (what: string, bgcolor = YELLOW, color = BLACK): Feedbacks => [
 ]
 const pad = (id: string): Down => [{ actionId: 'pad', options: { key: id } }]
 const tool = (what: string): Down => [{ actionId: 'tool', options: { what } }]
+const park = (what: 'park' | 'unpark' | 'all'): Down => [{ actionId: 'park', options: { what, type: 'all' } }]
 const display = (what: string): Feedbacks => [{ feedbackId: 'display', options: { what } }]
 const armed = (what: string, bgcolor: number): Feedbacks => [
 	{ feedbackId: 'armed', options: { what }, style: { bgcolor, color: BLACK } },
@@ -160,6 +161,16 @@ export function presets(desk: Desk): {
 			definitions: KEYPAD.map(([id, name, text, down, bgcolor, feedbacks]) =>
 				add(`pad_${id}`, key(name, text, down, { bgcolor, feedbacks, size: text.length === 1 ? 44 : 'auto' })),
 			),
+		},
+		{
+			id: 'park',
+			name: 'Park',
+			description: 'Parked fixtures stay as they are, whatever plays. Park lights up while something is parked.',
+			definitions: [
+				add('park', key('Park the selected fixtures', 'Park', park('park'), { feedbacks: lit('parked') })),
+				add('unpark', key('Unpark the selected fixtures', 'Unpark', park('unpark'))),
+				add('unpark_all', key('Unpark all fixtures', 'Unpark\nall', park('all'))),
+			],
 		},
 		{
 			id: 'executors',

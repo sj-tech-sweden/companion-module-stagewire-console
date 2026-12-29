@@ -15,6 +15,7 @@ export function variables(self: ConsoleInstance): [string, string, string | numb
 		['waiting', 'Keypad: store, edit or delete, while it waits for a target', pad.armed],
 		['selection', 'The selected fixtures', state.selection],
 		['selected', 'How many fixtures are selected', state.selected],
+		['parked', 'How many fixtures are parked', state.parked ?? 0],
 		['page', 'Page of the executors', state.page],
 		['pages', 'How many pages there are', state.pages],
 		['master', 'Master, in percent', Math.round(state.master)],

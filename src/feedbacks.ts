@@ -27,6 +27,7 @@ const STATES = {
 	selected: 'Something is selected',
 	values: 'There are values to store or clear',
 	undo: 'There is something to undo',
+	parked: 'Something is parked',
 	asks: 'The console asks something',
 	armed: 'Timecode is armed',
 	recording: 'Timecode is recorded',
