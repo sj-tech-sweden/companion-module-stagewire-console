@@ -8,7 +8,9 @@ Needs Companion 4.3 or later, and a StageWire Console that lets Companion in (`a
 
 ## Install it
 
-The Build workflow makes `stagewire-console-<version>.tgz`. In Companion, open **Modules** and import that file.
+Download `stagewire-console-<version>.tgz` from the
+[latest release](https://github.com/sj-tech-sweden/companion-module-stagewire-console/releases/latest). In Companion, open **Modules**
+and import that file.
 
 ## Work on it
 
@@ -16,6 +18,8 @@ The Build workflow makes `stagewire-console-<version>.tgz`. In Companion, open *
     yarn install
     yarn test        # builds it, and tries it against a pretended console
     yarn package     # makes the .tgz
+
+A new `version` in `package.json` becomes a release by itself when it is merged to `main`.
 
 To run it from source, put this folder in a folder of modules and choose that one as the developer modules path in
 Companion's launcher.

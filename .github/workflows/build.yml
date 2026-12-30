@@ -2,7 +2,6 @@ name: Build
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
 permissions:
   contents: read
@@ -25,3 +24,35 @@ jobs:
           name: companion-module
           path: '*.tgz'
           if-no-files-found: error
+
+  # A new version in package.json becomes a release when it reaches main, with the file that Companion imports
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: companion-module
+          path: module
+      - run: |
+          version=$(jq -r .version package.json)
+          file="module/stagewire-console-$version.tgz"
+          test -f "$file"
+          # Only "there is none" means that it has to be made. Anything else that goes wrong should show
+          if found=$(gh api "repos/$GH_REPO/releases/tags/v$version" --jq .html_url 2>&1); then
+            echo "Version $version is out already: $found"
+          elif [[ "$found" == *"HTTP 404"* ]]; then
+            gh release create "v$version" "$file" --target "$GITHUB_SHA" --title "v$version" --generate-notes \
+              --notes "Download \`stagewire-console-$version.tgz\` below. In Companion 4.3 or later, open **Modules** and import that file. Your buttons stay when you update."
+          else
+            echo "$found"
+            exit 1
+          fi
